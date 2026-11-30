@@ -23,3 +23,9 @@ https://jarse32.github.io/floorball--player--index/player-index.json
 pip install aiohttp
 python scripts/build_index.py
 ```
+
+## License
+
+The source code in this repository is licensed under the [MIT License](LICENSE).
+
+The statistics data (`docs/player-index.json`) is aggregated from `saisonmanager.de` and is not covered by this license; rights to the underlying data remain with their respective owners.
