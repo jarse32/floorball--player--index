@@ -10,6 +10,8 @@ Built automatically by GitHub Actions, served via GitHub Pages.
 - 1,943 leagues across 10 federations (Verbände)
 - Seasons 6-17
 
+> **Note:** All statistics in `docs/player-index.json` (including the published `player-index.json`) originate from the [Saisonmanager](https://saisonmanager.de). This data is **not** covered by the MIT License of this repository; all rights to it remain with the Saisonmanager and the respective federations. The MIT License applies to the source code only.
+
 ## Usage
 
 The player index is available at:
