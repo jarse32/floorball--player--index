@@ -71,6 +71,21 @@ def calc_penalty_minutes(scorer: dict) -> int:
     return total
 
 
+def abbreviate_last_name(last_name):
+    """Kuerzt den Nachnamen auf den Anfangsbuchstaben mit Punkt ("Mustermann"
+    -> "M."), Vorname bleibt voll. Datenschutz: Der Index ist oeffentlich und
+    enthaelt auch Minderjaehrige; ob jemand volljaehrig ist, liefert die API
+    nur je Spieler (players/:id/stats, is_adult) - das ist fuer alle Spieler
+    jede Nacht zu viel Last. Darum wird fuer ALLE gekuerzt. Gleiche Regel wie
+    der Verband beim Ausblenden (Vorname bleibt, Nachname weg).
+    Leerer bzw. ausgeblendeter Nachname bleibt leer.
+    """
+    ln = (last_name or "").strip()
+    if not ln:
+        return ""
+    return ln[0].upper() + "."
+
+
 def resolve_display_name(candidates):
     """Waehlt (Vorname, Nachname) aus den gesammelten Scorer-Namenskandidaten.
 
@@ -474,6 +489,12 @@ async def build_index():
                 f"{master_differs} abweichend vom Saison-Resolver, "
                 f"{master_fallback} Fallback wegen Fehlschlag."
             )
+
+        # Step 3c: Nachnamen kuerzen ("Max M.") - erst NACH der Namensaufloesung,
+        # damit Resolver und Stammdaten-Abgleich mit vollen Namen arbeiten und
+        # nur die Ausgabe gekuerzt wird.
+        for pid_str in players:
+            players[pid_str]["ln"] = abbreviate_last_name(players[pid_str]["ln"])
 
         # Step 4: Sort entries per player (newest season first, then by points desc)
         for pid_str in players:

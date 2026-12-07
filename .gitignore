@@ -7,3 +7,6 @@ __pycache__/
 .venv/
 __pycache__/
 *.pyc
+
+# Wird im Workflow gebaut und als Pages-Artefakt ausgeliefert, nicht versioniert
+docs/player-index.json

@@ -2,7 +2,9 @@
 
 Aggregated scorer statistics for all German floorball leagues across all 10 federations and 12 seasons.
 
-Built automatically by GitHub Actions, served via GitHub Pages.
+Built automatically by GitHub Actions and deployed to GitHub Pages as an artifact (the JSON file is not committed to this repository).
+
+**Privacy:** Last names are abbreviated to their initial ("Max M."), because the index is public and includes minors.
 
 ## Data Source
 

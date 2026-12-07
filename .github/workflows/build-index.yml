@@ -5,12 +5,24 @@ on:
     - cron: '0 3 * * *'  # Daily at 03:00 UTC
   workflow_dispatch:        # Manual trigger
 
+# Auslieferung als Pages-Artefakt statt Commit: Die Datei wird nicht mehr
+# versioniert, alte Staende landen also nicht mehr in der oeffentlichen
+# Git-Historie (Datenschutz). Pages-Quelle muss auf "GitHub Actions" stehen.
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     # Erwartete Laufzeit nach dem Ratelimit-Fix: ~45-50 Minuten (2460 Ligen
     # x ~1.1s sequenzielle Scorer-Fetches, siehe build_index.py). Ohne
     # explizites Limit greift der GitHub-Actions-Default von 360 Minuten -
@@ -34,10 +46,13 @@ jobs:
           SAISONMANAGER_API_KEY: ${{ secrets.SAISONMANAGER_API_KEY }}
         run: python scripts/build_index.py
 
-      - name: Commit and push if changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/player-index.json
-          git diff --staged --quiet || git commit -m "Update player index $(date -u +%Y-%m-%d)"
-          git push
+      # Nur bei erfolgreichem Build wird ausgeliefert; scheitert er, bleibt
+      # die zuletzt veroeffentlichte Fassung online.
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
